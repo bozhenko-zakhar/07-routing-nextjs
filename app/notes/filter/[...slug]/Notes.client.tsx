@@ -4,27 +4,32 @@ import { useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import NoteList from '../../components/NoteList/NoteList';
-import Pagination from '../../components/Pagination/Pagination';
-import Modal from '../../components/Modal/Modal';
-import SearchBox from '../../components/SearchBox/SearchBox';
-import NoteForm from '../../components/NoteForm/NoteForm';
-import Loader from '../../components/Loader/Loader';
+import NoteList from '@/components/NoteList/NoteList';
+import Pagination from '@/components/Pagination/Pagination';
+import Modal from '@/components/Modal/Modal';
+import SearchBox from '@/components/SearchBox/SearchBox';
+import NoteForm from '@/components/NoteForm/NoteForm';
+import Loader from '@/components/Loader/Loader';
 
 import css from "./Notes.client.module.css"
 
 import { Toaster } from 'react-hot-toast';
-import { fetchNotes } from '../../lib/api';
+import { fetchNotes, fetchNotesByCategory } from '@/lib/api';
+import { NoteTag } from '@/types/note';
+import { useParams } from 'next/navigation';
 
 const NotesClient = () => {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [currentPage, setCurrentPage] = useState(1);
 	const [isModalActive, setModalActive] = useState(false);
-	
+
+	const { slug } = useParams<{slug: string[]}>();
+	const category = slug[0] === 'all' ? undefined : slug[0] as NoteTag
+	const fetchNotesParams = {currentPage: currentPage, searchText: searchQuery}
 
 	const { data, isLoading, isSuccess, isFetched } = useQuery({
 		queryKey: ['notes', searchQuery, currentPage],
-		queryFn: () => fetchNotes({currentPage: currentPage, searchText: searchQuery }),
+		queryFn: () => category === undefined ? fetchNotes(fetchNotesParams) : fetchNotesByCategory({...fetchNotesParams, noteTag: category}),
 		placeholderData: keepPreviousData,
 		refetchOnMount: false,
 	});
@@ -32,9 +37,7 @@ const NotesClient = () => {
 	const updateSearchQuery = useDebouncedCallback((event: React.ChangeEvent<HTMLInputElement>) => {
 		setSearchQuery(event.target.value);
 		setCurrentPage(1);
-	}, 300)
-
-	
+	}, 300)	
 	
 	const total_pages = data?.totalPages ?? 0;
 	return (
