@@ -14,13 +14,13 @@ export default async function Notes({params}: Props) {
 	const queryClient = new QueryClient();
 
 	await queryClient.prefetchQuery({
-		queryKey: ['notes', "", 1],
+		queryKey: ['notes', "", 1, 'all'],
 		queryFn: () => category ? fetchNotesByCategory({currentPage: 1, searchText: "", noteTag: category}) : fetchNotes({currentPage: 1, searchText: "" }),
 	})
 
   return (
 		<HydrationBoundary state={dehydrate(queryClient)}>
-			<NotesClient />
+			<NotesClient tag={category} />
 		</HydrationBoundary>
   )
 }

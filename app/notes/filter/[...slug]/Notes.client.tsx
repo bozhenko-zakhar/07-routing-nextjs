@@ -16,20 +16,21 @@ import css from "./Notes.client.module.css"
 import { Toaster } from 'react-hot-toast';
 import { fetchNotes, fetchNotesByCategory } from '@/lib/api';
 import { NoteTag } from '@/types/note';
-import { useParams } from 'next/navigation';
 
-const NotesClient = () => {
+interface NotesClientProps {
+	tag: NoteTag | undefined
+}
+
+const NotesClient = ({tag}: NotesClientProps) => {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [currentPage, setCurrentPage] = useState(1);
 	const [isModalActive, setModalActive] = useState(false);
 
-	const { slug } = useParams<{slug: string[]}>();
-	const category = slug[0] === 'all' ? undefined : slug[0] as NoteTag
 	const fetchNotesParams = {currentPage: currentPage, searchText: searchQuery}
 
 	const { data, isLoading, isSuccess, isFetched } = useQuery({
-		queryKey: ['notes', searchQuery, currentPage],
-		queryFn: () => category === undefined ? fetchNotes(fetchNotesParams) : fetchNotesByCategory({...fetchNotesParams, noteTag: category}),
+		queryKey: ['notes', searchQuery, currentPage, tag],
+		queryFn: () => tag === undefined ? fetchNotes(fetchNotesParams) : fetchNotesByCategory({...fetchNotesParams, noteTag: tag}),
 		placeholderData: keepPreviousData,
 		refetchOnMount: false,
 	});
